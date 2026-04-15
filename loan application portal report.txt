@@ -1,0 +1,52 @@
+import java.sql.*;
+import java.util.Scanner;
+
+public class LoanApp {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            
+            Connection con = DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/loanDB", "root", "password");
+
+            System.out.print("Enter Name: ");
+            String name = sc.nextLine();
+
+            System.out.print("Enter Income: ");
+            double income = sc.nextDouble();
+
+            System.out.print("Enter Loan Amount: ");
+            double loan = sc.nextDouble();
+
+            String status;
+
+            if (income >= 25000 && loan <= income * 10) {
+                status = "Approved";
+            } else {
+                status = "Rejected";
+            }
+
+            
+            String query = "INSERT INTO applicants(name, income, loan, status) VALUES (?, ?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(query);
+
+            ps.setString(1, name);
+            ps.setDouble(2, income);
+            ps.setDouble(3, loan);
+            ps.setString(4, status);
+
+            ps.executeUpdate();
+
+            System.out.println("Loan " + status);
+
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
